@@ -1,140 +1,29 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wavelord Transcriber</title>
-<style>
-*{box-sizing:border-box} body{margin:0;background:#0A0A0A;color:#F5F0E6;font-family:system-ui,sans-serif}
-.nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;padding:12px 14px;background:rgba(10,10,20,.9);border-bottom:1px solid #ffffff22;flex-wrap:wrap}
-.nav button{background:#1a1a2e;color:#fff;border:1px solid #ffffff22;padding:8px 12px;border-radius:999px;cursor:pointer}
-.hero{text-align:center;padding:20px 16px;background:radial-gradient(600px 300px at 50% 0%,#D4AF3755,transparent)}
-.hero h1{font-size:32px;margin:0} .hero h1 span{color:#D4AF37}
-.badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.badge{border:1px solid #333;padding:5px 10px;border-radius:999px;font-size:11px}
-.wrap{max-width:700px;margin:0 auto;padding:14px} .card{background:#15152a;border:1px solid #ffffff1a;border-radius:18px;padding:14px;margin:12px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap} .row button{background:#2a2a45;color:#fff;border:1px solid #ffffff22;padding:9px 12px;border-radius:10px;cursor:pointer} .row button.primary{background:#D4AF37;color:#000;font-weight:800} .row button.rec{background:#ff3b5c;color:#fff}
-input[type=text]{width:100%;background:#000;color:#fff;border:1px solid #ffffff22;border-radius:12px;padding:12px;margin-top:8px}
-textarea{width:100%;min-height:220px;background:#000;color:#E8E0C8;border:1px solid #333;border-radius:12px;padding:12px;font-size:14px;line-height:1.7}
-#progress{height:6px;background:#222;border-radius:999px;margin-top:10px;overflow:hidden;display:none} #progressFill{height:100%;background:#D4AF37;width:0%}
-#status{font-size:12px;color:#D4AF37;margin-top:6px}
-.block{border:1px solid transparent;border-radius:10px;padding:7px 9px;margin-top:6px} .block:hover{border-color:#222}
-.toggle-head{cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:800} .toggle-body{display:none;padding:7px 0 3px 20px} .toggle-block.open .toggle-body{display:block}
-.todo{display:flex;gap:8px;align-items:center} .todo input{width:18px;height:18px;accent-color:#D4AF37}
-.hidden{display:none!important}
-#buddy{position:fixed;right:14px;bottom:14px;z-index:50;text-align:center;touch-action:none;cursor:grab}
-#buddyBubble{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%, #FFE88A, #D4AF37 45%, #7A5C00 80%, #2A2000);border:3px solid #FFE88A;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 0 0 4px #000, 0 0 25px #D4AF37aa, 0 10px 30px #000;position:relative;overflow:hidden;pointer-events:none}
-#buddyBubble .wLetter{font-family:Georgia,serif;font-weight:900;font-size:32px;line-height:1;color:#0A0A0A;margin-top:-4px}
-#buddyBubble .waveBars{display:flex;gap:3px;align-items:flex-end;height:12px;margin-top:2px}
-#buddyBubble .waveBars i{display:block;width:3px;background:#0A0A0A;border-radius:99px}
-#buddyBubble .waveBars i:nth-child(1){height:5px} #buddyBubble .waveBars i:nth-child(2){height:10px} #buddyBubble .waveBars i:nth-child(3){height:12px} #buddyBubble .waveBars i:nth-child(4){height:10px} #buddyBubble .waveBars i:nth-child(5){height:5px}
-#buddyBubble .mic{font-size:10px;line-height:1;margin-top:1px}
-#buddy span{display:block;font-size:10px;font-weight:800;background:#000000cc;color:#D4AF37;padding:3px 8px;border-radius:999px;margin-top:4px;border:1px solid #D4AF37;pointer-events:none}
-body.recording #buddyBubble{border-color:#ff3b5c;box-shadow:0 0 0 4px #000, 0 0 30px #ff3b5c, 0 10px 30px #000;animation:pulseRed .8s infinite}
-@keyframes pulseRed{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
-#buddyMenu{position:fixed;z-index:51;background:#1a1a2e;border:1px solid #D4AF37;border-radius:16px;padding:10px;width:230px;display:none;box-shadow:0 10px 40px #000}
-#buddyMenu.open{display:block} #buddyMenu button{display:block;width:100%;text-align:left;background:#2a2a45;color:#fff;border:none;padding:11px;border-radius:10px;margin:5px 0;cursor:pointer;font-size:14px}
-#buddyChat{position:fixed;right:14px;bottom:100px;width:min(92vw,360px);z-index:52;background:#15152a;border:1px solid #D4AF37;border-radius:18px;padding:12px;display:none}
-#buddyChat.open{display:block} #buddyLog{max-height:200px;overflow:auto;background:#0f0f1f;border-radius:12px;padding:10px;white-space:pre-wrap;margin-bottom:8px;font-size:14px}
-body.mini .nav, body.mini .hero, body.mini .wrap, body.mini #buddyChat{display:none}
-body.mini #buddy{right:14px;bottom:14px}
-#miniStatus{position:fixed;left:14px;bottom:100px;z-index:49;background:#000000aa;padding:6px 10px;border-radius:999px;font-size:12px;display:none;max-width:200px}
-body.mini #miniStatus{display:block}
-#leftScreen{position:fixed;inset:0;background:#0A0A0A;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-#leftScreen.show{display:flex}
-</style>
-</head>
-<body>
-<div class="nav"><b>🌊 Wavelord</b><button onclick="showPage('home')">Home</button><button onclick="showPage('history')">History</button><button onclick="enterMini()">💎 Minimize</button><button onclick="leaveApp()">✕ Leave</button></div>
-<div id="page-home">
-<div class="hero"><h1>Wavelord <span>Transcriber</span></h1><p>Paste any YouTube link. Get captions first. No Cobalt needed.</p><div class="badges"><span class="badge">▶ YouTube Captions</span><span class="badge">🎙 Voice Note</span><span class="badge">📁 Upload</span></div></div>
-<div class="wrap">
-<div class="card"><label>Paste YouTube URL</label><input id="urlInput" type="text" placeholder="https://youtube.com/watch?v=..."><div class="row" style="margin-top:10px"><button class="primary" onclick="useCaptions()">📄 Get Captions</button><button onclick="startTranscribe()">✨ Transcribe URL</button><button class="rec" id="mainRecordBtn" onclick="toggleVoiceNote()">🎙️ Voice Note</button><label style="background:#2a2a45;padding:9px 12px;border-radius:10px;cursor:pointer">📁 Upload<input type="file" id="fileInput" accept="audio/*,video/*" style="display:none" onchange="handleFile(this)"></label></div><div id="progress"><div id="progressFill"></div></div><div id="status"></div><div id="detected" style="font-size:11px;color:#888;margin-top:6px"></div></div>
-<div class="card"><label>Transcript — Editable</label><div class="row" style="margin-top:8px"><button class="primary" onclick="aiAction('Summarize this transcript in 5 bullet points')">✨ Summarize</button><button onclick="aiAction('Give me key points + action items')">📌 Key Points</button><button onclick="copyTranscript()">📋 Copy</button><button onclick="downloadTranscript()">⬇ Download</button></div><textarea id="transcript" placeholder="Captions will appear here..."></textarea><div id="wordCount" style="font-size:11px;color:#888">0 words</div></div>
-<div class="card"><label>Notes — 【entity-Notion¦canonical_name=Notion】 Toggles</label><p style="font-size:11px;color:#666">Click ▶ to open/close. Enter = new block. Backspace on empty = delete.</p><div id="blocks"></div><div class="row"><button onclick="addBlock('toggle')">+ ▶ Toggle</button><button onclick="addBlock('h2')">+ H2</button><button onclick="addBlock('todo')">+ ☐ To-Do</button><button onclick="addBlock('text')">+ Text</button></div></div>
-<div class="card"><label>AI Result — GPT-OSS</label><div id="aiResult" style="white-space:pre-wrap;font-size:14px;line-height:1.7;margin-top:8px">AI summary will appear here...</div></div>
-</div>
-</div>
-<div id="page-history" class="hidden"><div class="wrap"><div class="card"><h3>History — URLs + Voice Notes</h3><div id="history">No transcriptions yet.</div></div></div></div>
-<div id="buddy"><div id="buddyBubble"><div class="wLetter">W</div><div class="waveBars"><i></i><i></i><i></i><i></i><i></i></div><div class="mic">🎙️</div></div><span>🎙️ Wave Buddy</span></div>
-<div id="miniStatus"></div>
-<div id="buddyMenu"><b>💎 Wave Buddy</b>
-<button onclick="closeBuddyMenu();openBuddyChat()">💬 Speak to AI</button>
-<button onclick="closeBuddyMenu();toggleVoiceNote()">🎙️ Record Voice Note</button>
-<button onclick="closeBuddyMenu();reenterApp()">🏠 Back to App</button>
-<button onclick="closeBuddyMenu();leaveApp()">✕ Leave / Exit</button>
-<button onclick="document.getElementById('buddy').style.display='none';closeBuddyMenu();setStatus('Buddy hidden. Refresh to bring it back.')">🙈 Hide Buddy</button>
-</div>
-<div id="buddyChat"><b>💎 Wave Buddy AI</b> <button style="float:right;background:none;border:none;color:#fff" onclick="openBuddyChat()">✕</button><div id="buddyLog">Hi, I'm Wave Buddy ✨ Paste a YouTube link and tap Get Captions, or tap Voice Note and talk.</div><input id="buddyInput" placeholder="Ask about this transcript..." style="width:100%;background:#0f0f1f;color:#fff;border:1px solid #ffffff22;border-radius:12px;padding:11px;margin-top:8px"><div class="row" style="margin-top:8px"><button class="primary" onclick="askBuddy()">Ask Buddy</button><button onclick="summarizeWithBuddy()">✨ Summarize</button><button class="rec" id="buddyRecordBtn" onclick="toggleVoiceNote()">🎙️ Voice Note</button></div></div>
-<div id="leftScreen"><h1 style="font-size:40px">🌊 Wavelord</h1><p>You left Wavelord. Your work is saved in History.</p><button style="background:#D4AF37;color:#000;font-weight:800;padding:12px 20px;border:none;border-radius:12px;cursor:pointer" onclick="document.getElementById('leftScreen').classList.remove('show')">↩ Back to Wavelord</button></div>
-<script>
-let lastText="", mediaRecorder=null, chunks=[], isRecording=false;
-// YOUR REAL FILE NAMES - FIXED:
-// transcriber-captions.js -> /transcriber-captions
-// transcriber.js -> /transcriber  (voice + upload)
-// ai.js -> /ai  (already correct)
-// transcriber-url.js -> NOT USED ANYMORE, we do captions-first
-const FN_CAPTIONS = '/.netlify/functions/transcriber-captions';
-const FN_TRANSCRIBE = '/.netlify/functions/transcriber';
-const FN_AI = '/.netlify/functions/ai';
-function showPage(n){document.getElementById('leftScreen').classList.remove('show');['home','history'].forEach(p=>document.getElementById('page-'+p).classList.toggle('hidden',p!==n)); if(n==='history')renderHistory();}
-function isNative(){ return typeof AndroidMini !== 'undefined'; }
-function isOverlay(){ const q=new URLSearchParams(location.search); return q.get('overlay')==='1' || q.get('mode')==='mini'; }
-function enterMini(){ if(isNative() && !isOverlay()){ try{ AndroidMini.minimize(); return; }catch(e){} } document.body.classList.add('mini'); closeBuddyMenu(); try{ if(isNative()) AndroidMini.setWindowSize(200,260); }catch(e){} setStatus('Minimized. Tap Buddy to choose.'); }
-function reenterApp(){ document.getElementById('leftScreen').classList.remove('show'); if(isOverlay() && isNative()){ try{ AndroidMini.expand(); return; }catch(e){} } document.body.classList.remove('mini'); closeBuddyMenu(); try{ if(isNative()) AndroidMini.setWindowSize(520,800); }catch(e){} window.scrollTo({top:0,behavior:'smooth'}); }
-function leaveApp(){ if(isNative()){ try{ AndroidMini.exit(); return; }catch(e){} } closeBuddyMenu(); document.getElementById('buddyChat').classList.remove('open'); document.body.classList.remove('mini'); document.getElementById('leftScreen').classList.add('show'); }
-function closeBuddyMenu(){document.getElementById('buddyMenu').classList.remove('open');}
-function openBuddyChat(){ document.getElementById('buddyChat').classList.toggle('open'); closeBuddyMenu(); }
-function setStatus(t){document.getElementById('status').textContent=t; let m=document.getElementById('miniStatus'); if(m) m.textContent=t.slice(0,60);}
-// BUDDY - FINAL RULE YOU WANTED:
-// Landing page: tap = NOTHING. Buddy is just there, drag him out of the way.
-// Mini ONLY: tap = OPEN menu, you choose Record / Back / Exit
-(function(){ let el=document.getElementById('buddy'), x=0,y=0,sx=0,sy=0,dragging=false,moved=false;
-  const openMenu=()=>{ const m=document.getElementById('buddyMenu'); const r=el.getBoundingClientRect(); m.style.left=Math.max(8,r.left-130)+'px'; m.style.top=Math.max(8,r.top-230)+'px'; m.classList.toggle('open'); };
-  const start=(e)=>{const p=e.touches?e.touches[0]:e; sx=p.clientX; sy=p.clientY; const r=el.getBoundingClientRect(); x=r.left; y=r.top; dragging=true; moved=false;};
-  const move=(e)=>{if(!dragging)return; const p=e.touches?e.touches[0]:e; const dx=p.clientX-sx, dy=p.clientY-sy; if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true; el.style.left=(x+dx)+'px'; el.style.top=(y+dy)+'px'; el.style.right='auto'; el.style.bottom='auto';};
-  const end=()=>{ dragging=false; if(moved) return; if(document.body.classList.contains('mini')){ openMenu(); } };
-  el.addEventListener('touchstart',start,{passive:true}); el.addEventListener('touchmove',move,{passive:true}); el.addEventListener('touchend',end);
-  el.addEventListener('mousedown',start); window.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
-})();
-if(isOverlay()) document.body.classList.add('mini');
-async function toggleVoiceNote(){
-  if(!isRecording){
-    try{ const s=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(s); chunks=[]; mediaRecorder.ondataavailable=e=>chunks.push(e.data); mediaRecorder.onstop=sendVoiceNote; mediaRecorder.start(); isRecording=true; document.body.classList.add('recording'); document.getElementById('mainRecordBtn').textContent='■ STOP Voice Note'; document.getElementById('buddyRecordBtn').textContent='■ STOP'; setStatus('Listening... Tap again to stop.'); }catch(e){ setStatus('Mic blocked: '+e.message); }
-  } else { try{mediaRecorder.stop();}catch(e){} isRecording=false; document.body.classList.remove('recording'); document.getElementById('mainRecordBtn').textContent='🎙️ Voice Note'; document.getElementById('buddyRecordBtn').textContent='🎙️ Voice Note'; setStatus('Transcribing voice note...'); }
-}
-async function sendVoiceNote(){
-  const blob=new Blob(chunks,{type:'audio/webm'}); const reader=new FileReader(); reader.readAsDataURL(blob);
-  reader.onloadend=async()=>{ try{ const res=await fetch(FN_TRANSCRIBE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:reader.result})}); const raw=await res.text(); let data; try{data=JSON.parse(raw);}catch(e){throw new Error('Transcriber function not found. Check netlify/functions/transcriber.js is deployed.');} const text=data.text||data.transcript||''; if(!text) throw new Error(data.error||'No text back'); document.getElementById('transcript').value=text; updateCount(); saveHistory('Voice Note • '+new Date().toLocaleString(), 'Voice Note'); setStatus('Voice Note transcribed ✓'); document.getElementById('buddyLog').textContent+='\n\nVoice Note: '+text; }catch(e){ setStatus('Transcribe failed: '+e.message); alert('Voice Note failed: '+e.message); } };
-}
-function detectPlatform(u){ if(u.includes('youtube')||u.includes('youtu.be'))return 'YouTube'; if(u.includes('rumble'))return 'Rumble'; if(u.includes('odysee'))return 'Odysee'; if(u.includes('bitchute'))return 'BitChute'; if(u.includes('vimeo'))return 'Vimeo'; return 'Podcast / Link'; }
-function setProgress(p,m){document.getElementById('progress').style.display=p>0?'block':'none'; document.getElementById('progressFill').style.width=p+'%'; setStatus(m||'');}
-async function useCaptions(){
-  let url=document.getElementById('urlInput').value.trim(); if(!url) return alert('Paste YouTube URL first');
-  let plat=detectPlatform(url); document.getElementById('detected').textContent='Detected: '+plat+' • Trying captions first...';
-  setProgress(20,'Getting YouTube captions...');
-  try{
-    let res=await fetch(FN_CAPTIONS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
-    let raw=await res.text(); let d; try{d=JSON.parse(raw);}catch(e){ throw new Error('Captions function not found. Check netlify/functions/transcriber-captions.js is deployed.'); }
-    if(!res.ok) throw new Error(d.error||'No captions found');
-    let captionText = d.text || d.captions;
-    if(!captionText) throw new Error(d.error||'This video has no captions. Try Upload instead.');
-    document.getElementById('transcript').value=captionText; updateCount(); setProgress(100,'Done ✓ - Captions pulled'); saveHistory(url,plat+' Captions'); setStatus('Captions pulled ✓ - Now tap Summarize');
-  }catch(e){ setProgress(0,'Captions failed: '+e.message); alert('Captions failed: '+e.message); }
-}
-async function startTranscribe(){ return useCaptions(); }
-function handleFile(inp){ let f=inp.files[0]; if(!f) return; document.getElementById('detected').textContent='File: '+f.name+' • '+(f.size/1024/1024).toFixed(1)+' MB'; setProgress(40,'Uploading to Whisper...'); const r=new FileReader(); r.readAsDataURL(f); r.onloadend=async()=>{ try{ let res=await fetch(FN_TRANSCRIBE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:r.result})}); let raw=await res.text(); let d; try{d=JSON.parse(raw);}catch(e){throw new Error('Transcriber function not found.');} let t=d.text||d.transcript||''; if(!t) throw new Error(d.error||'No text'); document.getElementById('transcript').value=t; updateCount(); setProgress(100,'Done ✓'); saveHistory(f.name,'Upload'); }catch(e){ setProgress(0,'Upload failed: '+e.message); alert('Upload failed: '+e.message); } }; }
-function updateCount(){ let t=document.getElementById('transcript').value; let w=t.trim()?t.trim().split(/\s+/).length:0; document.getElementById('wordCount').textContent=w+' words'; lastText=t; }
-document.getElementById('transcript').addEventListener('input',updateCount);
-function copyTranscript(){ navigator.clipboard.writeText(document.getElementById('transcript').value).then(()=>alert('Copied!')); }
-function downloadTranscript(){ let b=new Blob([document.getElementById('transcript').value],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='wavelord-transcript.txt'; a.click(); }
-async function callAI(prompt){ document.getElementById('aiResult').textContent='🤖 GPT-OSS thinking...'; try{ let res=await fetch(FN_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt, model:'openai/gpt-oss-120b'})}); let raw=await res.text(); let d; try{d=JSON.parse(raw);}catch(e){throw new Error('AI function not found.');} document.getElementById('aiResult').textContent=d.answer||d.text||d.reply||JSON.stringify(d); }catch(e){ document.getElementById('aiResult').textContent='AI failed: '+e.message; } }
-async function aiAction(p){ let t=document.getElementById('transcript').value; if(!t.trim()) return alert('Get captions first'); await callAI(p+'\n\nTRANSCRIPT:\n'+t.slice(0,12000)); }
-async function askBuddy(){ let q=document.getElementById('buddyInput').value.trim(); if(!q) q='What is this transcript about?'; let t=document.getElementById('transcript').value.slice(0,8000); document.getElementById('buddyLog').textContent+='\n\nYou: '+q; document.getElementById('buddyInput').value=''; try{ let res=await fetch(FN_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q+'\n\nTRANSCRIPT:\n'+t, model:'openai/gpt-oss-120b'})}); let raw=await res.text(); let d; try{d=JSON.parse(raw);}catch(e){throw new Error('AI function not found.');} document.getElementById('buddyLog').textContent+='\n\nBuddy: '+(d.answer||d.text||d.reply); }catch(e){ document.getElementById('buddyLog').textContent+='\n\nFailed: '+e.message; } }
-async function summarizeWithBuddy(){ document.getElementById('buddyInput').value='Summarize this transcript in 5 bullets'; askBuddy(); }
-let blocksEl=document.getElementById('blocks');
-function addBlock(type,text=''){ let div=document.createElement('div'); div.className='block'; if(type==='toggle'){ div.className='block toggle-block open'; div.innerHTML='<div class="toggle-head" onclick="this.parentElement.classList.toggle(\'open\')"><span style="color:#D4AF37">▼</span><div contenteditable="true" style="flex:1">'+(text||'Untitled Toggle')+'</div></div><div class="toggle-body"><div class="block" contenteditable="true">Notes inside toggle...</div></div>'; } else if(type==='h2'){ div.innerHTML='<div contenteditable="true" style="font-size:20px;font-weight:900">'+(text||'Heading')+'</div>'; } else if(type==='todo'){ div.innerHTML='<div class="todo"><input type="checkbox"><div contenteditable="true" style="flex:1">'+(text||'To-do')+'</div></div>'; } else { div.innerHTML='<div contenteditable="true">'+(text||'Type here...')+'</div>'; } div.addEventListener('keydown',e=>{ if(e.key==='Backspace'&&div.textContent.trim()===''){ e.preventDefault(); div.remove(); } if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); addBlock('text'); blocksEl.lastChild.querySelector('[contenteditable]').focus(); } }); blocksEl.appendChild(div); }
-addBlock('toggle','🎥 Video Info — Title / Creator'); addBlock('toggle','📝 My Notes'); addBlock('todo','Timestamp key moment');
-function saveHistory(url,plat){ let h=JSON.parse(localStorage.getItem('wavelordTranscripts')||'[]'); h.unshift({url,plat,date:new Date().toLocaleString(),text:document.getElementById('transcript').value.slice(0,150)}); localStorage.setItem('wavelordTranscripts',JSON.stringify(h.slice(0,20))); renderHistory(); }
-function renderHistory(){ let h=JSON.parse(localStorage.getItem('wavelordTranscripts')||'[]'); if(!h.length) return; document.getElementById('history').innerHTML=h.map(x=>'<div style="border:1px solid #222;border-radius:12px;padding:10px;margin-top:8px"><b>'+x.plat+'</b> • '+x.date+'<br>'+x.url.slice(0,60)+'<br><small>'+(x.text||'').slice(0,100)+'</small></div>').join(''); }
-renderHistory();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wavelord Transcriber — Video &amp; Audio AI Workspace</title>
+    <meta
+      name="description"
+      content="Free AI video and audio transcriber with timestamped YouTube transcripts, Glasp-style highlights, floating Wave Buddy, voice notes, and Gemini AI summaries."
+    />
+    <meta property="og:title" content="Wavelord Transcriber — Video & Audio AI Workspace" />
+    <meta
+      property="og:description"
+      content="Transcribe YouTube videos, uploaded media, and voice notes with clickable timestamps, highlights, floating Wave Buddy, and AI summaries."
+    />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#0B0B10] text-[#F3EFE6] antialiased selection:bg-[#D4AF37]/30 selection:text-[#FFE999]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

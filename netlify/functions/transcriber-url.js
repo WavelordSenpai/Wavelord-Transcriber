@@ -2,7 +2,7 @@
 // NO KEY NEEDED VERSION - public Cobalt instance built in
 // Flow stays INSIDE Wavelord: URL -> Cobalt API (background) -> MP3 -> Whisper -> Transcript
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   // If you later add COBALT_API_URL in Netlify, it will use yours.
   // If you don't, it uses this free public one - no key needed.
   const COBALT_URL = process.env.COBALT_API_URL || 'https://cobalt-backend.canine.tools';

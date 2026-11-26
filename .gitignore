@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+.netlify/
+app/
+gradle*
+build.gradle
+settings.gradle
+*.apk
+.DS_Store

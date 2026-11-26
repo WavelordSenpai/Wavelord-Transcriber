@@ -1,0 +1,6 @@
+{
+  "name": "Wavelord Transcriber",
+  "description": "Free AI video and audio transcriber with timestamped YouTube transcripts, Glasp-style highlights, voice notes, and Gemini AI summaries.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
